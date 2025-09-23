@@ -26,6 +26,13 @@ if __name__ == '__main__':
     else:
         print("ERROR: Unable to find the input matrix. Check the name supplied in the config.")
         exit(0)
+start = time.time()
+n_iter = 5
+for i in range(n_iter):
+    test = calculateGGM(rho, dim_list)
+    print(test[0])
+stop = time.time()
+print("Total time: ", stop-start)
+print("Avg. time per iteration: ", (stop-start)/n_iter)
 
-test = calculateGGM(rho, dim_list)
-print(test)
+#io.mmwrite(outFile, css)
