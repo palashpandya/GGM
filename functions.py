@@ -116,22 +116,22 @@ def to_maximize2(x, *args):
     return -np.trace(rho2u.conj().T @ rho0 @ rho2u).real
 
 
-def optimize_rho2(rho0, rho2_ket, dimList, basis_unitary, herm):
+def optimize_rho2(rho0, rho2_ket, dim_list, basis_unitary, herm):
     """
     Maximize the overlap of rho2 with the vector (rho1-rho3) using local unitary rotations on the partitions
     :param rho0: Matrix
     :param rho2_ket: Vector
-    :param dimList:
+    :param dim_list:
     :param basis_unitary:
     :param herm:
     :return:
     """
 
     pre1 = np.trace(rho2_ket.conj().T @ rho0 @ rho2_ket).real
-    lenlist = dimList*dimList
+    lenlist = dim_list*dim_list
     x0 = np.ones(sum(lenlist))
     #x_bounds = optimize.Bounds(np.full_like(x0, -10.), np.full_like(x0, 10.), False)
-    res = optimize.minimize(to_maximize, x0, (rho0, rho2_ket , basis_unitary, dimList, lenlist, herm), method='bfgs')#, bounds=x_bounds)
+    res = optimize.minimize(to_maximize, x0, (rho0, rho2_ket , basis_unitary, dim_list, lenlist, herm), method='bfgs')#, bounds=x_bounds)
     # res = sp.optimize.basinhopping(to_maximize, x0, 100, minimizer_kwargs={
     # 'args': (rho2, rho3, basis_unitary, dim_list, lenlist, herm)})
     # res = sp.optimize.differential_evolution(to_maximize, x_bounds, (rho2, rho3, basis_unitary, dim_list, lenlist, herm))
@@ -142,10 +142,10 @@ def optimize_rho2(rho0, rho2_ket, dimList, basis_unitary, herm):
     xres = res.x
     offset = 0
     l_base = len(basis_unitary)
-    exponent = np.zeros((np.prod(dimList), np.prod(dimList)), complex)
+    exponent = np.zeros((np.prod(dim_list), np.prod(dim_list)), complex)
     for i in range(l_base):
         herm[i] = sum(1j * xres[j + offset] * basis_unitary[i][j] for j in range(lenlist[i]))
-        list_id = np.array([np.eye(d, dtype=complex) for d in dimList])
+        list_id = [np.eye(d, dtype=complex) for d in dim_list]
         list_id[i] = herm[i]
         exponent += reduce(np.kron, list_id)
         offset += lenlist[i]
@@ -190,6 +190,7 @@ def calculateGGM(rhoIn, dimList):
     rho2_ket = random_pure_dl(dimList)
     rho2 = make_density(rho2_ket)
     basis_unitary = [gell_mann_basis(x) for x in dimList]
+    # print(map(len,basis_unitary))
     herm = [np.eye(d, dtype=complex) for d in dimList]
     rho2_ket, measure = optimize_rho2(rhoIn, rho2_ket, dimList, basis_unitary, herm)
     # probably do not need rho2 here, as the calculation requires only a pure state.

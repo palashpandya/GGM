@@ -13,7 +13,7 @@ if __name__ == '__main__':
     # rho = make_density(rho)
     config = configparser.ConfigParser()
     config.read('config.ini')
-    inpFile = config['DEFAULT']['inputState'];
+    inpFile = config['DEFAULT']['inputState']
     outFile = config['DEFAULT']['outputState']
     outFile2 = config['DEFAULT']['outputStatistics']
     dim_list = np.fromstring(config['DEFAULT']['dimList'], dtype=int, sep=' ')
@@ -26,10 +26,23 @@ if __name__ == '__main__':
     else:
         print("ERROR: Unable to find the input matrix. Check the name supplied in the config.")
         exit(0)
+
+# calculate Geometric measure, which requires optimization over fully separable pure states
 start = time.time()
 n_iter = 5
 for i in range(n_iter):
     test = calculateGGM(rho, dim_list)
+    print(test[0])
+stop = time.time()
+print("Total time: ", stop-start)
+print("Avg. time per iteration: ", (stop-start)/n_iter)
+
+# And with the same code we can also calculate Generalized Geometric Measure, by optimizing over all bipartitions
+# first fixing the error because of inhomogeneous array
+start = time.time()
+n_iter = 5
+for i in range(n_iter):
+    test = calculateGGM(rho, np.array([2,4]))
     print(test[0])
 stop = time.time()
 print("Total time: ", stop-start)
